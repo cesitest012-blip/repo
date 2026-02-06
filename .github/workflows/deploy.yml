@@ -1,0 +1,35 @@
+name: "Déploiement Terraform"
+
+on:
+  push:
+    branches:
+      - main  # Le déploiement se lancera quand tu pousseras sur la branche main
+
+jobs:
+  terraform:
+    name: "Terraform Apply"
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupérer le code de ton dépôt
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Installer Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # 3. Configurer les accès AWS (On utilisera des "Secrets" GitHub plus tard)
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-3 # Paris (modifie si tu préfères une autre région)
+
+      # 4. Initialiser Terraform
+      - name: Terraform Init
+        run: terraform init
+
+      # 5. Créer l'infrastructure
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
